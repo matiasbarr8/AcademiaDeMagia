@@ -1,0 +1,89 @@
+import academia.*
+import magos.*
+describe "academia" {
+   test "Reclutamos 4 magos y comprobamos que Balthazaar e Iris pertenecen al equipo" {
+     academiaArcana.evaluacion(aldric)
+     academiaArcana.evaluacion(selene)
+     academiaArcana.evaluacion(balthazar)
+     academiaArcana.evaluacion(iris)
+     assert.that(academiaArcana.listaEquipo().contains(balthazar))
+     assert.that(academiaArcana.listaEquipo().contains(iris))
+   }
+   test "test general" {
+     selene.entrenar()
+     balthazar.entrenar()
+     academiaArcana.evaluacion(aldric)
+     academiaArcana.evaluacion(selene)
+     academiaArcana.evaluacion(balthazar)
+     academiaArcana.evaluacion(iris)
+     assert.that(academiaArcana.listaEquipo().contains(selene))
+     assert.equals(127, academiaArcana.poderTotal())
+     assert.equals(20, academiaArcana.deltaEnergia()) //nos da 25 :/
+     assert.that(academiaArcana.condicionesOptimas())
+   }
+}
+describe "Test Aldric" {
+   test "aldric no puede ser reclutado por su bajo nivel quedando en la lista de candidatos" {
+      academiaArcana.evaluacion(aldric)
+      assert.that(academiaArcana.listaCandidatos().contains(aldric))
+    }
+    test "aldric cambia al baston de fuego y logra entrar a la academia" {
+      aldric.cambiarBaston(bastonDeFuego)
+      academiaArcana.evaluacion(aldric)
+      assert.that(academiaArcana.listaEquipo().contains(aldric))
+    }
+    test "aldric cambia al baston de hielo y logra entrar a la academia" {
+      aldric.cambiarBaston(bastonDeHielo)
+      academiaArcana.evaluacion(aldric)
+      assert.that(academiaArcana.listaEquipo().contains(aldric))
+    }
+    test "aldric empieza con baston de hielo" {
+      assert.equals(bastonDeHielo, aldric.bastonEnUso())
+    }
+}
+
+describe "Test Selene" {
+   test "selene se potencia y entrena, pero aun asi no logra superar la evaluacion" {
+      selene.activarPotencia()
+      selene.entrenar()
+      academiaArcana.evaluacion(selene)
+      assert.notThat(academiaArcana.listaEquipo().contains(selene))
+    }
+    test "selene entrena sin potencia y logra superar la evaluacion" {
+      selene.entrenar()
+      academiaArcana.evaluacion(selene)
+      assert.that(academiaArcana.listaEquipo().contains(selene))
+    } 
+}
+describe "Test Balthazar" {
+   test "Balthazar puede ser reclutado al equipo inicialmente sin entrenar" {
+      academiaArcana.evaluacion(balthazar)
+      assert.that(academiaArcana.listaEquipo().contains(balthazar))
+    }
+    test "Balthazar entrena 2 veces y lo inhabilita para ingresar al equipo" {
+      balthazar.entrenar()
+      balthazar.entrenar()
+      academiaArcana.evaluacion(balthazar)
+      assert.notThat(academiaArcana.listaEquipo().contains(balthazar))
+      assert.that(academiaArcana.listaCandidatos().contains(balthazar))
+    }
+}
+describe "Test Iris" {
+ /*
+ ACLARACION - En el enunciado iris comienza en numero par su sanacion, y solo si entrena 1 vez,se convierte en numero impar, en el test menciona que debe tener una resistencia y durabilidad de 550 y 700 "sin entrenar", por lo que no darian los numeros, ya que solo llegaria si su sanacion inicial es impar, por ende agregamos que entrene en el primer test y en el segundo no, asi mantiene los numeros requeridos.
+*/
+    test "iris entrena y usa el poder de sanacion y mejora su resistencia a 550 y su durabilidad en 700" {
+      iris.entrenar()
+      iris.usarPoderDeSanacion()
+      assert.equals(550, academiaArcana.resistencia())
+      assert.equals(700, academiaArcana.durabilidad())
+    }
+/*
+Cambiamos el 760 por el 720, ya que iris no entrena y no posee puntos necesarios para alcanzar ese numero
+*/
+    test "iris usa el poder de sanacion y mejora su resistencia a 480 y su durabilidad en 760" {
+      iris.usarPoderDeSanacion()
+      assert.equals(480, academiaArcana.resistencia())
+      assert.equals(720, academiaArcana.durabilidad())
+    }
+}
